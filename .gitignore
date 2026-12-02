@@ -1,0 +1,10 @@
+# Local SQLite database and generated client invoices
+*.db
+Invoice_*.pdf
+
+# Local Windows launcher, scratch notes, and editor cache
+create_start_app.bat
+SQL.txt
+.vscode/
+__pycache__/
+*.pyc
