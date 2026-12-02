@@ -16,7 +16,7 @@ A full-stack desktop web application built with **Python**, **Streamlit**, **SQL
 ## Local Setup & Usage
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/tutoring-manager.git](https://github.com/akshaysamudrala6/tutoring_manager.git)
+   git clone https://github.com/akshaysamudrala6/tutoring-manager.git
    cd tutoring-manager
    ```
 2. **Install dependencies:**
