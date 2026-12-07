@@ -23,6 +23,11 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS Lessons (
 	FOREIGN KEY (student_id) REFERENCES Students(student_id)
 );""")
 
+cursor.execute("""CREATE TABLE IF NOT EXISTS IncomeGen (
+    income_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    amount REAL NOT NULL,
+    paid_year TEXT NOT NULL);""")
+
 conn.commit()
 
 conn.close()
@@ -109,12 +114,29 @@ def mark_month_paid(student_id, year_month):
     conn = sq3.connect("tutoring.db")
     cursor = conn.cursor()
     date_format = f"{year_month}-%"
+    year_extract = year_month[0:4]
     cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.execute("""SELECT COALESCE(SUM(Lessons.duration_hours*Lessons.hourly_rate),0)
+                        FROM Lessons
+                        WHERE student_id = ? AND lesson_date LIKE ? AND is_paid = 0;""",(student_id, date_format))
+    amount = cursor.fetchone()[0]
+    if amount > 0:
+        cursor.execute("INSERT INTO IncomeGen(amount, paid_year) VALUES (?,?);", (amount, year_extract))
     cursor.execute("""UPDATE Lessons SET is_paid = 1 WHERE student_id = ? AND lesson_date LIKE ? AND is_paid = 0;""", (student_id, date_format))
     rows = cursor.rowcount
     conn.commit()
     conn.close()
     return rows
+
+def get_income_by_year(year):
+    conn = sq3.connect("tutoring.db")
+    cursor = conn.cursor()
+    cursor.execute("""SELECT COALESCE(SUM(amount),0.0)
+                    FROM IncomeGen
+                    WHERE paid_year = ?;""", (str(year),))
+    total = cursor.fetchone()[0]
+    conn.close()
+    return total
 
 # Trying to do the summation by stitching tables together 
 def get_monthly_invoice_total(student_id, year_month):

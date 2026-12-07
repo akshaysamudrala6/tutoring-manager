@@ -82,12 +82,18 @@ with t1:
 #invoice & payments 
 
 with t3:
+    today = date.today()
+    years = []
+    for i in range(5):
+        years.append(today.year - i)
+    st.divider()
+    with st.expander("Annual Income Summary", expanded=False):
+        choice = st.selectbox("Pick the year to see the Total Income:", years, key= "inc_key")
+        total = db.get_income_by_year(choice)
+        st.metric("Total:", f"R{total}")
     student_id = select_student("inv_student")
     if student_id is not None:
-        today = date.today()
-        years = []
-        for i in range(5):
-            years.append(today.year - i)
+
         months = ["01", "02", "03", "04", "05", "06",
                     "07", "08", "09", "10", "11", "12"]
         col1, col2 = st.columns(2)
